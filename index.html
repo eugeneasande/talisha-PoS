@@ -75,7 +75,7 @@
 
                 <!-- ASAX ACCOUNT sign-in (wired up by scripts/asax-sso.js) -->
                 <div class="flex items-center gap-3 my-4 text-xs text-gray-400"><span class="flex-1 h-px bg-gray-200"></span>or<span class="flex-1 h-px bg-gray-200"></span></div>
-                <button type="button" id="asaxBtn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;border-radius:8px;background:#14161b;border:1px solid rgba(255,255,255,.15);color:#fff;font:600 15px -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(20,22,27,.15)">
+                <button type="button" id="asaxBtn" onclick="location.href='https://accounts.asax.co.ke/?service=talisha&amp;return='+encodeURIComponent(location.origin+location.pathname)" style="position:relative;z-index:5;pointer-events:auto;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;border-radius:8px;background:#14161b;border:1px solid rgba(255,255,255,.15);color:#fff;font:600 15px -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(20,22,27,.15)">
                     <img src="https://accounts.asax.co.ke/asax-account.jpeg" alt="" style="width:24px;height:24px;border-radius:6px;object-fit:cover" onerror="this.remove()">
                     Sign in with ASAX ACCOUNT
                 </button>
@@ -650,7 +650,6 @@
 
     <script src="scripts/config.js?v=4"></script>
     <script src="scripts/asax-auth.js?v=5"></script>
-    
     <script>
     /* Startup check: if the splash is still showing after 6s, say exactly what failed */
     setTimeout(function () {
