@@ -69,36 +69,20 @@
                     <input id="loginPass" name="password" type="password" autocomplete="current-password" class="login-input pr-11" placeholder="Enter your password">
                     <button type="button" id="togglePass" class="absolute right-3 top-2.5 p-1 text-gray-400 hover:text-gray-600" tabindex="-1" aria-label="Show password"><i class="fas fa-eye"></i></button></div>
                 <label class="flex items-center gap-2 text-sm text-gray-600 mb-6 cursor-pointer"><input id="loginRemember" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600"> Keep me signed in for 7 days</label>
-              <button id="loginBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-3">
-    <span id="loginBtnText">Sign in</span><div id="loginLoader" class="loader hidden" style="width:18px;height:18px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></div>
-</button>
+                <button id="loginBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-3">
+                    <span id="loginBtnText">Sign in</span><div id="loginLoader" class="loader hidden" style="width:18px;height:18px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></div>
+                </button>
 
-<!-- 1. Paste where the button should appear -->
-<button type="button" onclick="asaxSignIn()" style="width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;border-radius:8px;background:#14161b;border:1px solid rgba(255,255,255,.15);color:#fff;font:600 15px -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(20,22,27,.15);transition:background .2s" onmouseover="this.style.background='#1f232b'" onmouseout="this.style.background='#14161b'">
-  <img src="https://accounts.asax.co.ke/asax-account.jpeg" alt="ASAX ACCOUNT" style="width:24px;height:24px;border-radius:6px;object-fit:cover;display:block">
-  Sign in with ASAX ACCOUNT
-</button>
+                <!-- ASAX ACCOUNT sign-in (wired up by scripts/asax-sso.js) -->
+                <div class="flex items-center gap-3 my-4 text-xs text-gray-400"><span class="flex-1 h-px bg-gray-200"></span>or<span class="flex-1 h-px bg-gray-200"></span></div>
+                <button type="button" id="asaxBtn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;border-radius:8px;background:#14161b;border:1px solid rgba(255,255,255,.15);color:#fff;font:600 15px -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(20,22,27,.15)">
+                    <img src="https://accounts.asax.co.ke/asax-account.jpeg" alt="" style="width:24px;height:24px;border-radius:6px;object-fit:cover" onerror="this.remove()">
+                    Sign in with ASAX ACCOUNT
+                </button>
 
-<script>
-/* 2. Sign in / sign out helpers */
-var ASAX={service:'talisha',accounts:'https://accounts.asax.co.ke'};
-function asaxSignIn(){location.href=ASAX.accounts+'/?service='+ASAX.service+'&return='+encodeURIComponent(location.origin+location.pathname)}
-function asaxSignOut(){location.href=ASAX.accounts+'/?service='+ASAX.service+'&logout=1&return='+encodeURIComponent(location.origin+location.pathname)}
-/* optional: silently check if the visitor is already signed in (no UI if not) */
-function asaxSilent(){location.href=ASAX.accounts+'/?service='+ASAX.service+'&prompt=none&return='+encodeURIComponent(location.origin+location.pathname)}
-
-/* 3. Runs on page load: when ASAX sends the visitor back with a one-time ticket, give it to YOUR server */
-(function(){
-  var m=/asax_ticket=([a-f0-9]+)/.exec(location.hash);
-  if(!m)return;
-  history.replaceState(null,'',location.pathname+location.search);
-  fetch('/api/asax-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:m[1]})})
-    .then(function(r){return r.json()}).then(function(user){ /* user = {uid,email,name,firstName,lastName} → you are signed in */ });
-})();
-</script>               <p class="text-center text-xs text-gray-400 mt-8">Access is restricted to authorised personnel.<br>Need an account? Contact your administrator.</p>
+                <p class="text-center text-xs text-gray-400 mt-8">Access is restricted to authorised personnel.<br>Need an account? Contact your administrator.</p>
             </form>
         </div>
-    </div>
     </div>
     </div><!-- /loginScreen -->
 
@@ -666,6 +650,7 @@ function asaxSilent(){location.href=ASAX.accounts+'/?service='+ASAX.service+'&pr
 
     <script src="scripts/config.js?v=4"></script>
     <script src="scripts/asax-auth.js?v=4"></script>
+    <script src="scripts/asax-sso.js?v=1"></script>
     <script>
     /* Startup check: if the splash is still showing after 6s, say exactly what failed */
     setTimeout(function () {
