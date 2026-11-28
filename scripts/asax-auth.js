@@ -2,12 +2,13 @@
  * ASAX CLOUD - Boot, Authentication & Session layer
  * Decides what to show:
  *   ?share=<id>  -> public read-only report (no login, app code is never loaded)
- *   otherwise    -> login screen, then the full application
+ *   otherwise    -> login screen (password or ASAX ACCOUNT), then the full application
  */
 (function () {
     'use strict';
     const CFG = window.ASAX_CONFIG;
     const KEY = 'asax_session';
+    const ASAX = { service: 'talisha', accounts: 'https://accounts.asax.co.ke' };
     const $ = id => document.getElementById(id);
 
     /* ---------------- API helper (shared by all modules) ---------------- */
@@ -119,6 +120,35 @@
         }
     });
 
+    /* ---------------- ASAX ACCOUNT sign-in ---------------- */
+    const asaxBtn = $('asaxBtn');
+    if (asaxBtn) asaxBtn.addEventListener('click', () => {
+        asaxBtn.disabled = true; asaxBtn.style.opacity = '.7';
+        location.href = ASAX.accounts + '/?service=' + ASAX.service + '&return=' + encodeURIComponent(location.origin + location.pathname);
+    });
+    // Back/forward cache: re-enable the button if the user returns with the browser Back button
+    window.addEventListener('pageshow', e => { if (e.persisted && asaxBtn) { asaxBtn.disabled = false; asaxBtn.style.opacity = ''; } });
+
+    // Returns true if an ASAX ticket was found in the URL (and is being processed)
+    function handleAsaxReturn() {
+        const m = /asax_ticket=([a-f0-9]+)/i.exec(location.hash);
+        if (!m) return false;
+        const ticket = m[1];
+        history.replaceState(null, '', location.pathname + location.search); // remove the one-time ticket from the URL
+        (async function () {
+            try {
+                const r = await api({ action: 'asaxLogin', ticket: ticket, origin: location.origin, remember: true });
+                if (r.status !== 'success') throw new Error(r.message || 'ASAX sign-in failed.');
+                saveSession({ token: r.token, user: r.user, expiresAt: r.expiresAt }, true);
+                await enterApp();
+            } catch (err) {
+                clearSession();
+                showLogin(err.message === 'Failed to fetch' ? 'Cannot reach the server. Check your connection.' : err.message);
+            }
+        })();
+        return true;
+    }
+
     /* ---------------- Enter the application ---------------- */
     let appLoaded = false;
     async function enterApp() {
@@ -140,6 +170,7 @@
 
     /* ---------------- Start ---------------- */
     (async function init() {
+        if (handleAsaxReturn()) return;   // coming back from ASAX ACCOUNT with a ticket
         const s = readSession();
         if (!s) return showLogin();
         try {
