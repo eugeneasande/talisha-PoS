@@ -69,13 +69,20 @@
                     <input id="loginPass" name="password" type="password" autocomplete="current-password" class="login-input pr-11" placeholder="Enter your password">
                     <button type="button" id="togglePass" class="absolute right-3 top-2.5 p-1 text-gray-400 hover:text-gray-600" tabindex="-1" aria-label="Show password"><i class="fas fa-eye"></i></button></div>
                 <label class="flex items-center gap-2 text-sm text-gray-600 mb-6 cursor-pointer"><input id="loginRemember" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600"> Keep me signed in for 7 days</label>
-                <button id="loginBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-3">
-                    <span id="loginBtnText">Sign in</span><div id="loginLoader" class="loader hidden" style="width:18px;height:18px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></div>
-                </button>
-                <!-- 1. Paste where the button should appear -->
-<button type="button" onclick="asaxSignIn()" style="display:inline-flex;align-items:center;gap:12px;padding:11px 20px 11px 12px;border-radius:14px;background:#14161b;border:1px solid rgba(255,255,255,.18);color:#fff;font:600 14.5px -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer">
-  <img src="https://accounts.asax.co.ke/asax-account.jpeg" alt="ASAX ACCOUNT" style="width:28px;height:28px;border-radius:9px;object-fit:cover;display:block">
-  Sign in with ASAX ACCOUNT</button>
+               <button id="loginBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-3">
+    <span id="loginBtnText">Sign in</span><div id="loginLoader" class="loader hidden" style="width:18px;height:18px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></div>
+</button>
+
+<div class="relative flex py-3 items-center">
+    <div class="flex-grow border-t border-gray-200"></div>
+    <span class="flex-shrink mx-3 text-xs uppercase tracking-wider text-gray-400 font-medium">or</span>
+    <div class="flex-grow border-t border-gray-200"></div>
+</div>
+
+<button type="button" onclick="asaxSignIn()" class="w-full bg-[#14161b] hover:bg-[#1f2229] text-white font-semibold py-2.5 px-4 rounded-lg border border-white/10 shadow-sm transition flex items-center justify-center gap-3">
+    <img src="https://accounts.asax.co.ke/asax-account.jpeg" alt="ASAX ACCOUNT" class="w-6 h-6 rounded-md object-cover block">
+    <span>Sign in with ASAX ACCOUNT</span>
+</button>
 
 <script>
 /* 2. Sign in / sign out helpers */
