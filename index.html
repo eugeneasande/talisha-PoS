@@ -103,6 +103,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <button id="sharedLinksBtn" class="hdr-btn" title="Shared report links"><i class="fas fa-link"></i><span class="hidden sm:inline">Shared Links</span></button>
+                <button id="settingsBtn" class="hdr-btn" title="Settings"><i class="fas fa-gear"></i><span class="hidden sm:inline">Settings</span></button>
                 <div class="user-chip">
                     <div class="user-avatar" id="userAvatar">U</div>
                     <div class="hidden sm:block leading-tight text-left">
@@ -639,6 +640,32 @@
         </div>
     </div>
 
+    <!-- Settings modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm items-center justify-center p-3 sm:p-4 z-[90]" style="display:none">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="p-5 border-b flex items-center justify-between">
+                <h3 class="text-lg font-bold text-gray-900"><i class="fas fa-gear text-indigo-600 mr-2"></i>Settings</h3>
+                <button id="settingsClose" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="flex items-center gap-3">
+                    <img src="https://accounts.asax.co.ke/asax-account.jpeg" alt="" class="w-10 h-10 rounded-lg object-cover" onerror="this.remove()">
+                    <div class="flex-1 min-w-0">
+                        <div class="font-semibold text-gray-900 text-sm">ASAX ACCOUNT</div>
+                        <div id="asaxStatusText" class="text-xs text-gray-500">Checking…</div>
+                        <div id="asaxEmailText" class="text-xs text-indigo-600 font-medium truncate"></div>
+                    </div>
+                    <button id="asaxToggle" type="button" role="switch" aria-checked="false" aria-label="Connect ASAX ACCOUNT"
+                        style="position:relative;width:48px;height:28px;border-radius:999px;background:#d1d5db;border:0;cursor:pointer;transition:background .2s;flex:none">
+                        <span id="asaxKnob" style="position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s"></span>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500">Turn on to link your ASAX ACCOUNT so you can use <b>Sign in with ASAX ACCOUNT</b>. Turn off to disconnect it. Your password login keeps working either way.</p>
+                <div id="asaxSettingsMsg" class="hidden p-3 rounded-lg text-sm"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Shared links manager -->
     <div id="sharesModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-[90] hidden">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col">
@@ -649,7 +676,7 @@
     </div><!-- /appRoot -->
 
     <script src="scripts/config.js?v=4"></script>
-    <script src="scripts/asax-auth.js?v=5"></script>
+    <script src="scripts/asax-auth.js?v=6"></script>
     <script>
     /* Startup check: if the splash is still showing after 6s, say exactly what failed */
     setTimeout(function () {
