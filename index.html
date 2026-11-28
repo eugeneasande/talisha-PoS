@@ -72,6 +72,28 @@
                 <button id="loginBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-3">
                     <span id="loginBtnText">Sign in</span><div id="loginLoader" class="loader hidden" style="width:18px;height:18px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></div>
                 </button>
+                <!-- 1. Paste where the button should appear -->
+<button type="button" onclick="asaxSignIn()" style="display:inline-flex;align-items:center;gap:12px;padding:11px 20px 11px 12px;border-radius:14px;background:#14161b;border:1px solid rgba(255,255,255,.18);color:#fff;font:600 14.5px -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer">
+  <img src="https://accounts.asax.co.ke/asax-account.jpeg" alt="ASAX ACCOUNT" style="width:28px;height:28px;border-radius:9px;object-fit:cover;display:block">
+  Sign in with ASAX ACCOUNT</button>
+
+<script>
+/* 2. Sign in / sign out helpers */
+var ASAX={service:'finance',accounts:'https://accounts.asax.co.ke'};
+function asaxSignIn(){location.href=ASAX.accounts+'/?service='+ASAX.service+'&return='+encodeURIComponent(location.origin+location.pathname)}
+function asaxSignOut(){location.href=ASAX.accounts+'/?service='+ASAX.service+'&logout=1&return='+encodeURIComponent(location.origin+location.pathname)}
+/* optional: silently check if the visitor is already signed in (no UI if not) */
+function asaxSilent(){location.href=ASAX.accounts+'/?service='+ASAX.service+'&prompt=none&return='+encodeURIComponent(location.origin+location.pathname)}
+
+/* 3. Runs on page load: when ASAX sends the visitor back with a one-time ticket, give it to YOUR server */
+(function(){
+  var m=/asax_ticket=([a-f0-9]+)/.exec(location.hash);
+  if(!m)return;
+  history.replaceState(null,'',location.pathname+location.search);
+  fetch('/api/asax-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:m[1]})})
+    .then(function(r){return r.json()}).then(function(user){ /* user = {uid,email,name,firstName,lastName} → you are signed in */ });
+})();
+</script>
                 <p class="text-center text-xs text-gray-400 mt-8">Access is restricted to authorised personnel.<br>Need an account? Contact your administrator.</p>
             </form>
         </div>
