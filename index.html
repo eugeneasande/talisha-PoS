@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMEI Management Suite | ASAX CLOUD</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#1e1b4b">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- ASAX Cloud System Dependencies -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <link rel="stylesheet" href="styles/app.css?v=4">
+
+    
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Splash -->
+    <div id="splash" class="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950">
+        <div class="text-center">
+            <div class="brand-mark brand-mark-lg mx-auto mb-4"><i class="fas fa-cube"></i></div>
+            <div class="loader mx-auto" style="border-color:#1e293b;border-top-color:#818cf8"></div>
+        </div>
+    </div>
+
+    <!-- Login -->
+    <div id="loginScreen" class="hidden">
+    <div class="min-h-screen lg:grid lg:grid-cols-2">
+        <div class="login-hero hidden lg:flex flex-col justify-between p-12 text-white relative overflow-hidden">
+            <div class="orb orb-1"></div><div class="orb orb-2"></div>
+            <div class="relative z-10 flex items-center gap-3">
+                <div class="brand-mark brand-mark-lg"><i class="fas fa-cube"></i></div>
+                <div><div class="text-xl font-bold tracking-wide">ASAX CLOUD</div><div class="text-xs uppercase tracking-[0.25em] text-indigo-200">Enterprise Inventory</div></div>
+            </div>
+            <div class="relative z-10 max-w-md">
+                <h2 class="text-4xl font-bold leading-tight mb-4">Every device accounted for. Every report shareable.</h2>
+                <p class="text-indigo-100 mb-8">Track stock, record sales and send your management team a live, professional report in one click.</p>
+                <ul class="space-y-4 text-sm">
+                    <li class="flex gap-3"><i class="fas fa-shield-halved mt-1 text-emerald-300"></i><span>Secure sign-in with server-side sessions</span></li>
+                    <li class="flex gap-3"><i class="fas fa-chart-pie mt-1 text-emerald-300"></i><span>Executive summaries with sold vs. unsold analytics</span></li>
+                    <li class="flex gap-3"><i class="fas fa-bolt mt-1 text-emerald-300"></i><span>Share links that can switch to live data</span></li>
+                </ul>
+            </div>
+            <div class="relative z-10 text-xs text-indigo-200">&copy; <span id="yr"></span> ASAX CLOUD &middot; Confidential &amp; Proprietary</div>
+        </div>
+        <div class="flex items-center justify-center p-6 sm:p-10 bg-white min-h-screen">
+            <form id="loginForm" class="w-full max-w-sm" autocomplete="on" novalidate>
+                <div class="lg:hidden flex items-center gap-3 mb-8"><div class="brand-mark"><i class="fas fa-cube"></i></div><div class="font-bold text-lg tracking-wide text-gray-900">ASAX CLOUD</div></div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Welcome back</h2>
+                <p class="text-gray-500 mt-1 mb-8 text-sm">Sign in to the IMEI Management Suite</p>
+                <div id="loginError" class="hidden mb-5 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex gap-2"><i class="fas fa-circle-exclamation mt-0.5"></i><span id="loginErrorText"></span></div>
+                <label class="block text-sm font-medium text-gray-700 mb-1" for="loginUser">Username</label>
+                <div class="relative mb-4"><i class="fas fa-user absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+                    <input id="loginUser" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" class="login-input" placeholder="Enter your username"></div>
+                <label class="block text-sm font-medium text-gray-700 mb-1" for="loginPass">Password</label>
+                <div class="relative mb-4"><i class="fas fa-lock absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+                    <input id="loginPass" name="password" type="password" autocomplete="current-password" class="login-input pr-11" placeholder="Enter your password">
+                    <button type="button" id="togglePass" class="absolute right-3 top-2.5 p-1 text-gray-400 hover:text-gray-600" tabindex="-1" aria-label="Show password"><i class="fas fa-eye"></i></button></div>
+                <label class="flex items-center gap-2 text-sm text-gray-600 mb-6 cursor-pointer"><input id="loginRemember" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600"> Keep me signed in for 7 days</label>
+                <button id="loginBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-3">
+                    <span id="loginBtnText">Sign in</span><div id="loginLoader" class="loader hidden" style="width:18px;height:18px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></div>
+                </button>
+                <p class="text-center text-xs text-gray-400 mt-8">Access is restricted to authorised personnel.<br>Need an account? Contact your administrator.</p>
+            </form>
+        </div>
+    </div>
+    </div>
+    </div><!-- /loginScreen -->
+
+    <!-- Public shared report -->
+    <div id="shareView" class="hidden"></div>
+
+    <!-- Main application (only shown after login) -->
+    <div id="appRoot" class="hidden flex-col min-h-screen">
+
+    <div class="container mx-auto p-2 sm:p-4 md:p-8 max-w-6xl flex-grow">
+        <header class="mb-4 sm:mb-8 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="brand-mark brand-mark-hdr shrink-0"><i class="fas fa-cube"></i></div>
+                <div class="min-w-0">
+                    <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight truncate">IMEI Management Suite</h1>
+                    <p class="text-[11px] sm:text-sm text-gray-500 truncate hide-xs">CATE's Stock Management System</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="sharedLinksBtn" class="hdr-btn" title="Shared report links"><i class="fas fa-link"></i><span class="hidden sm:inline">Shared Links</span></button>
+                <div class="user-chip">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="hidden sm:block leading-tight text-left">
+                        <div id="userName" class="text-xs font-semibold text-gray-800">User</div>
+                        <div id="userRole" class="text-[10px] uppercase tracking-wider text-indigo-600 font-semibold">user</div>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="hdr-btn hdr-btn-danger" title="Sign out"><i class="fas fa-right-from-bracket"></i><span class="hidden sm:inline">Sign out</span></button>
+            </div>
+        </header>
+
+        <div class="mb-4 sm:mb-6 border-b border-gray-200 overflow-x-auto">
+            <nav class="flex flex-nowrap -mb-px min-w-full">
+                <button class="tab-btn active" data-tab="assign">Assign</button>
+                <button class="tab-btn" data-tab="add-stock">Add Stock</button>
+                <button class="tab-btn" data-tab="sales">Sales (POS)</button> 
+                <button class="tab-btn" data-tab="search">Search</button>
+                <button class="tab-btn" data-tab="reports">Reports</button>
+                <button class="tab-btn" data-tab="parser">Parser</button>
+            </nav>
+        </div>
+
+        <main class="bg-white p-3 sm:p-6 rounded-lg shadow-lg">
+            
+            <div id="assign" class="tab-content active">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <div>
+                        <div class="mb-3 sm:mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Input Method</label>
+                            <div class="flex rounded-md shadow-sm w-full">
+                                <button id="pdfModeBtn" class="toggle-btn active flex-1 px-2 sm:px-4 py-2 text-xs sm:text-sm rounded-l-md truncate">PDF</button>
+                                <button id="manualModeBtn" class="toggle-btn flex-1 px-2 sm:px-4 py-2 text-xs sm:text-sm rounded-r-md border border-l-0 border-gray-300 truncate">Manual</button>
+                            </div>
+                        </div>
+
+                        <div id="pdfInput">
+                            <div id="dropZone" class="drop-zone mb-4">
+                                <p>Drag & drop PDF, or click to select</p>
+                                <input type="file" id="pdfFile" class="hidden" accept=".pdf">
+                                <p id="fileName" class="text-sm text-gray-500 mt-2"></p>
+                            </div>
+                        </div>
+                        
+                        <div id="manualInput" class="hidden space-y-4">
+                            <div>
+                                <label for="manualImeis" class="block text-sm font-medium text-gray-700 mb-1">IMEIs (Optionally formatted as: IMEI, Name)</label>
+                                <textarea id="manualImeis" rows="6" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" placeholder="Paste IMEIs here (Optionally format as IMEI, Name)..."></textarea>
+                            </div>
+                            <div>
+                                <label for="manualName" class="block text-sm font-medium text-gray-700 mb-1">Default Name (if not specified above)</label>
+                                <input type="text" id="manualName" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" placeholder="Enter name of person">
+                            </div>
+                        </div>
+
+                        <div class="mb-4 mt-4">
+                            <label for="sheetName" class="block text-sm font-medium text-gray-700 mb-1">Target Sheet (e.g. Month)</label>
+                            <input type="text" id="sheetName" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" placeholder="e.g., September (or leave blank)">
+                        </div>
+                        
+                        <div class="flex items-center mb-4">
+                            <input id="overwrite" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                            <label for="overwrite" class="ml-2 block text-sm text-gray-900">Overwrite existing names</label>
+                        </div>
+
+                        <button id="submitBtn" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 flex items-center justify-center">
+                            <span id="buttonText">Process Assignment</span>
+                            <div id="assignLoader" class="loader hidden ml-3"></div>
+                        </button>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <h2 class="text-xl font-semibold mb-4">Results</h2>
+                        <div id="results" class="space-y-4 text-sm max-h-[600px] overflow-y-auto">
+                            <p class="text-gray-500">Results will appear here...</p>
+                        </div>
+                         <button id="downloadReportBtn" class="hidden mt-4 w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700">
+                            Download Assignment PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="add-stock" class="tab-content">
+                 <h2 class="text-xl font-semibold mb-4">Add Stock</h2>
+                 
+                 <div class="mb-4">
+                     <label class="block text-sm font-medium text-gray-700 mb-2">Input Method</label>
+                     <div class="flex rounded-md shadow-sm w-full">
+                         <button id="manualStockModeBtn" class="toggle-btn active flex-1 px-2 sm:px-4 py-2 text-xs sm:text-sm rounded-l-md truncate">Manual</button>
+                         <button id="scannerStockModeBtn" class="toggle-btn flex-1 px-2 sm:px-4 py-2 text-xs sm:text-sm rounded-r-md border border-l-0 border-gray-300 truncate">Scanner</button>
+                     </div>
+                 </div>
+
+                 <div class="space-y-4">
+                    <div>
+                        <label for="addStockSheetName" class="block text-sm font-medium text-gray-700 mb-1">Sheet Name</label>
+                        <input type="text" id="addStockSheetName" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="addStockHeader" class="block text-sm font-medium text-gray-700 mb-1">Stock Header (Date/Batch)</label>
+                        <input type="text" id="addStockHeader" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" placeholder="e.g., Dec.8,2025(A06...)">
+                    </div>
+                    
+                    <div id="manualStockInput">
+                        <label for="addStockImeis" class="block text-sm font-medium text-gray-700 mb-1">IMEIs (one per line)</label>
+                        <textarea id="addStockImeis" rows="6" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" placeholder="Paste IMEIs here (Optionally format as IMEI, Name)..."></textarea>
+                    </div>
+
+                    <div id="scannerInput" class="hidden space-y-3 sm:space-y-4">
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap justify-center gap-2 mb-2 sm:mb-4">
+                            <button id="startCameraScanBtn" class="w-full sm:flex-1 sm:min-w-[140px] bg-teal-600 hover:bg-teal-700 text-white font-bold py-1.5 sm:py-2 px-1 sm:px-4 rounded sm:rounded-lg shadow-md transition-all text-[10px] sm:text-sm flex items-center justify-center">
+                                <i class="fas fa-camera mr-1 sm:mr-2"></i> Camera
+                            </button>
+                            <button id="startFileScanBtn" class="w-full sm:flex-1 sm:min-w-[140px] bg-sky-600 hover:bg-sky-700 text-white font-bold py-1.5 sm:py-2 px-1 sm:px-4 rounded sm:rounded-lg shadow-md transition-all text-[10px] sm:text-sm flex items-center justify-center">
+                                <i class="fas fa-image mr-1 sm:mr-2"></i> Image
+                            </button>
+                            <button id="pasteImageBtn" class="w-full sm:flex-1 sm:min-w-[140px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 sm:py-2 px-1 sm:px-4 rounded sm:rounded-lg shadow-md transition-all text-[10px] sm:text-sm flex items-center justify-center">
+                                <i class="fas fa-paste mr-1 sm:mr-2"></i> Paste
+                            </button>
+                            <button id="manualAddBtn" class="w-full sm:flex-1 sm:min-w-[140px] bg-orange-500 hover:bg-orange-600 text-white font-bold py-1.5 sm:py-2 px-1 sm:px-4 rounded sm:rounded-lg shadow-md transition-all text-[10px] sm:text-sm flex items-center justify-center">
+                                <i class="fas fa-keyboard mr-1 sm:mr-2"></i> Type
+                            </button>
+                        </div>
+                        <input type="file" id="fileScannerInput" class="hidden" accept="image/*">
+
+                        <div id="scannedItemsContainer" class="bg-white rounded-lg shadow-sm border border-slate-200 p-2 sm:p-4">
+                            <div class="flex justify-between items-center mb-2 sm:mb-4 border-b pb-2 sm:pb-3 flex-wrap gap-2">
+                                <h2 class="text-sm sm:text-md font-semibold text-slate-800 flex items-center w-full sm:w-auto">
+                                    Scanned: <span id="itemCount" class="bg-teal-100 text-teal-800 py-0.5 px-2 rounded-full text-xs sm:text-sm ml-2 font-bold">0</span>
+                                </h2>
+                                
+                                <div class="relative w-full sm:flex-grow sm:max-w-xs">
+                                    <div class="absolute inset-y-0 left-0 pl-2 sm:pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-search text-slate-400 text-xs sm:text-base"></i>
+                                    </div>
+                                    <input type="text" id="searchInput" placeholder="Search..." class="w-full pl-7 sm:pl-10 pr-8 sm:pr-10 py-1 sm:py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 text-xs sm:text-sm">
+                                    <button id="clearScannerSearchBtn" class="absolute inset-y-0 right-0 pr-2 sm:pr-3 flex items-center text-slate-400 hover:text-slate-600 hidden"><i class="fas fa-times"></i></button>
+                                </div>
+                                
+                                <div class="flex flex-wrap gap-1 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end mt-1 sm:mt-0">
+                                    <button id="transferToAssignBtn" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-1 px-1 sm:py-1.5 sm:px-3 rounded sm:rounded-lg transition text-[10px] sm:text-xs shadow-sm">
+                                        <i class="fas fa-share-square mr-1 hidden sm:inline"></i> Assign
+                                    </button>
+                                    <button id="sharePdfBtn" class="flex-1 sm:flex-none bg-green-600 hover:bg-green-700 text-white font-semibold py-1 px-1 sm:py-1.5 sm:px-3 rounded sm:rounded-lg transition text-[10px] sm:text-xs shadow-sm">
+                                        <i class="fas fa-share-alt mr-1 hidden sm:inline"></i> Share
+                                    </button>
+                                    <button id="exportPdfBtn" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white font-semibold py-1 px-1 sm:py-1.5 sm:px-3 rounded sm:rounded-lg transition text-[10px] sm:text-xs shadow-sm">
+                                        <i class="fas fa-file-pdf mr-1 hidden sm:inline"></i> PDF
+                                    </button>
+                                    <button id="clearListBtn" class="flex-1 sm:flex-none bg-red-600 hover:bg-red-700 text-white font-semibold py-1 px-1 sm:py-1.5 sm:px-3 rounded sm:rounded-lg transition text-[10px] sm:text-xs shadow-sm">
+                                        <i class="fas fa-trash mr-1 hidden sm:inline"></i> Clear
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto max-h-[250px] sm:max-h-[300px] overflow-y-auto">
+                                <table class="w-full text-left">
+                                    <thead class="bg-slate-50 text-slate-600 uppercase text-[9px] sm:text-xs sticky top-0 z-10 shadow-sm">
+                                        <tr>
+                                            <th scope="col" class="px-1 py-1 sm:px-3 sm:py-2 rounded-l-lg">Assigned To</th>
+                                            <th scope="col" class="px-1 py-1 sm:px-3 sm:py-2">IMEI</th>
+                                            <th scope="col" class="px-1 py-1 sm:px-3 sm:py-2 rounded-r-lg text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="itemsTableBody" class="text-[10px] sm:text-sm">
+                                        </tbody>
+                                </table>
+                                <p id="noItemsText" class="text-center text-slate-500 py-4 sm:py-6 text-xs sm:text-sm">No items scanned yet.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="addStockBtn" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 flex items-center justify-center mt-4">
+                        <span id="addStockBtnText">Add Stock</span>
+                        <div id="addStockLoader" class="loader hidden ml-3"></div>
+                    </button>
+                 </div>
+                 <div id="addStockResult" class="mt-4 p-4 bg-gray-50 rounded-lg border">
+                     <p class="text-gray-500">Result will appear here...</p>
+                 </div>
+            </div>
+
+            <div id="sales" class="tab-content">
+                <h2 class="text-xl font-semibold mb-4 text-slate-800">Point of Sale (POS) & Status Management</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                    <div class="md:col-span-1 space-y-4">
+                        <div class="p-4 bg-teal-50 border border-teal-100 rounded-lg">
+                            <label class="block text-sm font-medium text-teal-900 mb-1">1. Select Stock Ledger</label>
+                            <div class="flex space-x-2 mb-2">
+                                <select id="salesMonthSelector" class="flex-1 px-3 py-2 border border-teal-200 rounded-md shadow-sm text-sm"></select>
+                                <button id="salesAddMonthBtn" class="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 text-sm font-medium transition-colors">Add</button>
+                            </div>
+                            <div id="salesSelectedMonthsContainer" class="flex flex-wrap gap-2 mb-4 min-h-[30px]"></div>
+                            
+                            <label class="block text-sm font-medium text-teal-900 mb-1">2. Select Operation Mode</label>
+                            <div class="flex rounded-md shadow-sm w-full mb-4">
+                                <button id="salesViewUnsoldBtn" class="toggle-btn active flex-1 px-2 py-2 text-xs sm:text-sm rounded-l-md border border-teal-200">Sell Stock</button>
+                                <button id="salesViewSoldBtn" class="toggle-btn flex-1 px-2 py-2 text-xs sm:text-sm rounded-r-md border border-l-0 border-teal-200">Revert Sale</button>
+                            </div>
+                            
+                            <button id="salesFetchBtn" class="w-full bg-teal-600 text-white py-2.5 px-4 rounded-md hover:bg-teal-700 flex items-center justify-center font-semibold shadow-sm transition-colors">
+                                <span id="salesFetchBtnText">Fetch Available Stock</span>
+                                <div id="salesLoader" class="loader hidden ml-3" style="width:20px;height:20px;border-width:3px;"></div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="md:col-span-2 bg-white border border-slate-200 rounded-lg p-3 sm:p-4 flex flex-col h-[400px] sm:h-[500px] shadow-sm">
+                        <div class="mb-4 relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-search text-slate-400"></i>
+                            </div>
+                            <input type="text" id="salesSearchInput" class="w-full pl-10 pr-10 py-2 sm:py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:bg-white transition-all outline-none text-sm sm:text-base" placeholder="Search by IMEI (e.g. last 2-5 digits) or Name...">
+                            <button id="clearSalesSearchBtn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 hidden"><i class="fas fa-times"></i></button>
+                        </div>
+                        
+                        <div class="flex-1 overflow-y-auto border border-slate-200 rounded-md">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-slate-100 sticky top-0 z-10 shadow-sm">
+                                    <tr>
+                                        <th class="p-2 sm:p-3 border-b text-[10px] sm:text-xs font-semibold uppercase text-slate-700">IMEI Asset</th>
+                                        <th class="p-2 sm:p-3 border-b text-[10px] sm:text-xs font-semibold uppercase text-slate-700">Allocated To</th>
+                                        <th class="p-2 sm:p-3 border-b text-[10px] sm:text-xs font-semibold uppercase text-slate-700 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="salesTableBody">
+                                    <tr><td colspan="3" class="text-center text-slate-500 py-10"><i class="fas fa-inbox text-3xl mb-2 opacity-50 block"></i> Select ledgers and click fetch to load data.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="search" class="tab-content">
+                 <h2 class="text-xl font-semibold mb-4">Search IMEI</h2>
+                 <div class="mb-4">
+                    <div class="flex rounded-md shadow-sm w-full">
+                        <button id="singleSearchModeBtn" class="toggle-btn active flex-1 px-2 sm:px-4 py-2 text-xs sm:text-sm rounded-l-md truncate">Single</button>
+                        <button id="bulkSearchModeBtn" class="toggle-btn flex-1 px-2 sm:px-4 py-2 text-xs sm:text-sm rounded-r-md border border-l-0 border-gray-300 truncate">Bulk</button>
+                    </div>
+                </div>
+
+                 <div id="singleSearchInput" class="relative">
+                    <input type="text" id="searchImeiInput" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm pr-10" placeholder="Enter IMEI to search">
+                    <button id="clearSearchImeiBtn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 hidden"><i class="fas fa-times"></i></button>
+                 </div>
+
+                 <div id="bulkSearchInput" class="hidden">
+                    <textarea id="searchImeisTextarea" rows="6" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" placeholder="Paste IMEIs (one per line or comma-separated)..."></textarea>
+                 </div>
+
+                 <button id="searchBtn" class="mt-4 w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 flex items-center justify-center">
+                    <span id="searchBtnText">Search</span>
+                    <div id="searchLoader" class="loader hidden ml-3"></div>
+                </button>
+
+                 <div class="mt-4 p-3 sm:p-4 bg-gray-50 rounded-lg border max-h-[300px] overflow-y-auto">
+                     <div id="searchResultList" class="text-sm sm:text-base"> 
+                        <p class="text-gray-500">Search results will appear here...</p>
+                     </div>
+                     
+                     <div id="searchDownloadButtons" class="hidden mt-3 sm:mt-4">
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">Download Report Options:</label>
+                        <div class="grid grid-cols-3 gap-1 sm:gap-2">
+                            <button id="btnDownloadFull" class="bg-gray-800 text-white py-1.5 sm:py-2 px-1 sm:px-4 rounded sm:rounded-md hover:bg-gray-900 text-[10px] sm:text-sm leading-tight">
+                                Full
+                            </button>
+                            <button id="btnDownloadFound" class="bg-green-600 text-white py-1.5 sm:py-2 px-1 sm:px-4 rounded sm:rounded-md hover:bg-green-700 text-[10px] sm:text-sm leading-tight">
+                                Found
+                            </button>
+                            <button id="btnDownloadNotFound" class="bg-yellow-600 text-white py-1.5 sm:py-2 px-1 sm:px-4 rounded sm:rounded-md hover:bg-yellow-700 text-[10px] sm:text-sm leading-tight">
+                                Not Found
+                            </button>
+                        </div>
+                     </div>
+                 </div>
+            </div>
+
+            <div id="reports" class="tab-content">
+                <h2 class="text-xl font-semibold mb-4">Inventory Reports</h2>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Report Type</label>
+                    <div class="flex rounded-md shadow-sm w-full">
+                        <button id="unsoldReportModeBtn" class="toggle-btn active flex-1 px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm rounded-l-md truncate">Unsold Stock</button>
+                        <button id="soldReportModeBtn" class="toggle-btn flex-1 px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm rounded-r-md border border-l-0 border-gray-300 truncate">Sold Stock</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <div>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-blue-50 border border-blue-100 rounded-lg">
+                                <label class="block text-sm font-medium text-blue-900 mb-1">Step 1: Select Sheets (Months)</label>
+                                <label class="block text-xs text-blue-700 mb-2">Select months from the list to include in the report.</label>
+                                
+                                <div class="flex space-x-2 mb-2">
+                                    <select id="monthSelector" class="flex-1 px-3 py-2 border border-blue-200 rounded-md shadow-sm text-sm">
+                                        </select>
+                                    <button id="addMonthBtn" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm font-medium">Add</button>
+                                </div>
+
+                                <div id="selectedMonthsContainer" class="flex flex-wrap gap-2 mb-4 min-h-[30px]">
+                                    </div>
+
+                                <button id="generateReportBtn" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 flex items-center justify-center">
+                                    <span id="reportBtnText">Fetch Unsold Data</span>
+                                    <div id="reportLoader" class="loader hidden ml-3"></div>
+                                </button>
+                            </div>
+                            
+                            <div id="reportFilterSection" class="bg-gray-50 p-4 rounded-lg border border-gray-200 opacity-50 pointer-events-none transition-opacity">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Step 2: Filter Results (Optional)</label>
+                                <p class="text-xs text-gray-500 mb-2">Select multiple dates to create a custom report, or leave blank for the whole range.</p>
+                                
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <div class="flex-grow">
+                                        <label class="text-xs text-gray-500 block mb-1">Add Date to Filter</label>
+                                        <input type="date" id="reportDateInput" class="border border-gray-300 rounded px-2 py-2 text-sm w-full">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="text-xs text-gray-500 block mb-1">Active Filter (Comma separated)</label>
+                                    <input type="text" id="reportFilterText" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm" placeholder="e.g., Dec.8, Dec.9">
+                                    <div class="flex justify-between mt-1">
+                                        <button id="clearFilterBtn" class="text-xs text-red-500 hover:text-red-700">Clear Filter</button>
+                                        <span class="text-xs text-gray-400">Matches batch headers</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg border h-[450px] flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-semibold">Report Preview</h3>
+                            <span id="reportCount" class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded hidden">0 Items</span>
+                        </div>
+                        <div id="reportResults" class="flex-1 overflow-y-auto text-sm border bg-white p-2 rounded">
+                            <p class="text-gray-500 text-center mt-10">Add months and click Fetch.</p>
+                        </div>
+                        <button id="downloadReportPdfBtn" class="hidden mt-4 w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700">
+                            Download PDF (Current View)
+                        </button>
+                        <button id="shareReportBtn" class="mt-2 w-full share-cta py-2.5 px-4 rounded-md flex items-center justify-center gap-2 font-semibold">
+                            <i class="fas fa-share-nodes"></i> Share Report Link (Sold &amp; Unsold)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="parser" class="tab-content">
+                <h2 class="text-xl font-semibold mb-4">Stock Parser</h2>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Parser Mode</label>
+                    <div class="flex rounded-md shadow-sm w-full">
+                        <button id="imeiParserModeBtn" class="toggle-btn active flex-1 px-2 sm:px-4 py-2 text-xs sm:text-sm rounded-l-md truncate">Extract IMEIs</button>
+                        <button id="assignmentParserModeBtn" class="toggle-btn flex-1 px-2 sm:px-4 py-2 text-xs sm:text-sm rounded-r-md border border-l-0 border-gray-300 truncate">Extract Names</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="rawStockInput" class="block text-sm font-medium text-gray-700 mb-1">Paste Raw Stock Text</label>
+                        <textarea id="rawStockInput" rows="10" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" placeholder="Paste the text you receive here..."></textarea>
+                        <button id="parseStockBtn" class="mt-4 w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700">Format Text</button>
+                    </div>
+                    <div>
+                        <label for="parsedStockOutput" class="block text-sm font-medium text-gray-700 mb-1">Formatted IMEI List</label>
+                        <textarea id="parsedStockOutput" rows="10" readonly class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-50" placeholder="Cleaned IMEI list will appear here..."></textarea>
+                        <button id="copyParsedBtn" class="mt-4 w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700">Copy to Clipboard</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+        
+        <!-- Corporate Footer -->
+        <footer class="mt-8 mb-4 text-center text-sm text-gray-500">
+            Powered by <a href="https://asax.co.ke" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-semibold transition-colors">ASAX CLOUD</a>
+        </footer>
+    </div>
+
+    <div id="scannerModal" class="modal fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-2 sm:p-4 z-50 hidden">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-2xl p-3 sm:p-6 relative transform scale-95 max-h-[98vh] overflow-y-auto flex flex-col">
+            <button id="closeScannerBtn" class="absolute top-2 right-3 sm:top-4 sm:right-4 text-slate-400 hover:text-slate-600 text-3xl font-bold z-10">&times;</button>
+            <h3 id="modalTitle" class="text-lg sm:text-xl font-bold text-slate-800 mb-2 sm:mb-4">Scan Code</h3>
+            
+            <div id="reader-container" class="flex-grow w-full">
+                <div id="qr-reader" class="w-full h-full flex items-center justify-center"></div>
+            </div>
+
+            <div id="imageControls" class="mt-2 sm:mt-4 p-3 sm:p-4 bg-slate-50 rounded-lg border border-slate-200 hidden">
+                <div class="flex justify-between items-center mb-3 sm:mb-2">
+                    <label class="text-[11px] sm:text-sm font-semibold text-slate-700">Enhance Barcode Visibility (Contrast)</label>
+                    <span id="contrastValue" class="text-[10px] sm:text-xs font-mono font-bold text-teal-600 bg-teal-100 px-2 py-1 rounded">100%</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-moon text-slate-400 text-sm"></i>
+                    <input type="range" id="contrastSlider" min="50" max="250" value="100" class="w-full h-4 sm:h-2 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-teal-600">
+                    <i class="fas fa-sun text-slate-400 text-sm"></i>
+                </div>
+                <p class="text-[9px] sm:text-xs text-slate-500 mt-3 sm:mt-2 leading-tight"><i class="fas fa-info-circle mr-1"></i> Adjust this if the barcode is faint. It applies enhanced pixel processing before scanning.</p>
+            </div>
+
+            <div id="status-container" class="text-center mt-2 sm:mt-4 h-8 sm:h-10 flex items-center justify-center">
+                <p id="scannerStatus" class="text-xs sm:text-sm text-slate-600"></p>
+            </div>
+            
+            <div id="crop-actions" class="text-center mt-1 sm:mt-2 hidden flex items-center justify-center gap-2 pb-1 sm:pb-2">
+                 <button id="zoomOutBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold w-10 h-10 rounded-full shadow-sm transition-all flex items-center justify-center hidden sm:flex" title="Zoom Out">
+                     <i class="fas fa-search-minus"></i>
+                 </button>
+                 <button id="scanCroppedBtn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all w-full sm:w-auto">
+                    <i class="fas fa-check mr-2"></i> Scan Selected Area
+                </button>
+                 <button id="zoomInBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold w-10 h-10 rounded-full shadow-sm transition-all flex items-center justify-center hidden sm:flex" title="Zoom In">
+                     <i class="fas fa-search-plus"></i>
+                 </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="scanModeModal" class="modal fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-[60] hidden">
+         <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-sm p-6 text-center transform scale-95">
+            <h3 class="text-xl font-bold text-slate-800 mb-2 sm:mb-4">Choose Scan Mode</h3>
+            <p class="text-slate-500 mb-4 sm:mb-6 text-sm sm:text-base">How do you want to scan the image?</p>
+            <div class="flex flex-col gap-3">
+                <button id="modeBulkBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg shadow">AI Bulk Scan (Find all IMEI 1s)</button>
+                <button id="modeSingleBtn" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-6 rounded-lg shadow">Single Scan (Crop Tool)</button>
+            </div>
+             <button id="closeModeBtn" class="mt-4 text-slate-500 hover:text-slate-700 font-medium px-4 py-2">Cancel</button>
+        </div>
+    </div>
+    
+    <div id="itemDetailsModal" class="modal fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-[70] hidden">
+        <div class="modal-content bg-white rounded-xl shadow-2xl w-full max-w-md p-6 transform scale-95 border-t-4 border-teal-500">
+            <h3 id="modalTitleItemDetails" class="text-xl font-bold text-slate-800 mb-4">Item Details</h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">IMEI Code</label>
+                    <input type="text" id="itemImeiInput" class="font-mono text-lg w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none" placeholder="Enter 15-digit IMEI...">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Assigned Name (Optional)</label>
+                    <input type="text" id="itemNameInput" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none" placeholder="e.g., Customer XYZ, Main Stock">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                <button id="cancelItemBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-2 px-5 rounded-lg transition-colors">Cancel</button>
+                <button id="saveItemBtn" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 px-6 rounded-lg shadow transition-colors">Save Details</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="duplicateModal" class="modal fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-[80] hidden">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-sm p-6 text-center transform scale-95 border-t-4 border-yellow-500">
+            <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4 text-yellow-500 text-3xl">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Already Scanned!</h3>
+            <p class="text-slate-600 mb-4 text-sm">This IMEI is already in your list.</p>
+            
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6 text-left">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Assigned To</p>
+                <p id="dupAssignedName" class="font-bold text-slate-800 text-lg mb-3"></p>
+                
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">IMEI Code</p>
+                <p id="dupImeiText" class="font-mono text-teal-700 font-bold text-base break-all"></p>
+            </div>
+            
+            <div class="flex gap-3 justify-center">
+                <button id="cancelDupBtn" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-2.5 px-4 rounded-lg transition-colors">Cancel</button>
+                <button id="modifyDupBtn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors shadow-sm">Modify</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bulkAssignModal" class="modal fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-[70] hidden">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-lg p-4 sm:p-6 transform scale-95">
+            <h3 class="text-xl font-bold text-slate-800 mb-4">Bulk Scan Results</h3>
+            <div class="mb-4">
+                <label for="bulkAssignName" class="block text-sm font-medium text-gray-700 mb-1">Assign All To (Optional)</label>
+                <input type="text" id="bulkAssignName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" placeholder="e.g., Main Stock, Joseph">
+            </div>
+            <div id="bulkItemsList" class="space-y-2 max-h-60 overflow-y-auto border p-3 rounded-lg bg-slate-50">
+                </div>
+            <div class="flex justify-end gap-3 mt-4">
+                <button id="cancelBulkBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 px-4 rounded-lg">Cancel</button>
+                <button id="saveBulkBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg">Save All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share creation modal -->
+    <div id="shareModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-[90] hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[96dvh] overflow-y-auto">
+            <div class="p-5 sm:p-6 border-b flex items-start justify-between gap-4">
+                <div><h3 class="text-lg font-bold text-gray-900"><i class="fas fa-share-nodes text-indigo-600 mr-2"></i>Share Report</h3>
+                <p class="text-xs text-gray-500 mt-1">Creates a secure, view-only link. The report is saved to the backend and recipients do not need to sign in.</p></div>
+                <button id="shareClose" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+            <div id="shareFormBody" class="p-5 sm:p-6 space-y-4">
+                <div class="p-3 bg-indigo-50 rounded-lg text-sm text-indigo-900 border border-indigo-100">
+                    <div><span class="font-semibold">Ledgers:</span> <span id="shareLedgers"></span></div>
+                    <div><span class="font-semibold">Date / batch filter:</span> <span id="shareFilter"></span></div>
+                    <div class="text-xs text-indigo-700 mt-1">Includes both sold and unsold stock for the selection above.</div>
+                </div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Report title</label><input id="shareTitle" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md" maxlength="120"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Prepared for</label><input id="sharePrepared" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md" placeholder="e.g., Management"></div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Link expires</label>
+                        <select id="shareExpiry" class="w-full px-3 py-2 border border-gray-300 rounded-md"><option value="7">After 7 days</option><option value="30" selected>After 30 days</option><option value="90">After 90 days</option><option value="0">Never</option></select></div>
+                </div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Message to recipient <span class="text-gray-400 font-normal">(optional)</span></label><textarea id="shareNote" rows="2" maxlength="600" class="w-full px-3 py-2 border border-gray-300 rounded-md" placeholder="e.g., Stock position as at month end."></textarea></div>
+                <label class="flex items-start gap-2 text-sm text-gray-700 cursor-pointer"><input id="shareHideNames" type="checkbox" class="h-4 w-4 mt-0.5 rounded border-gray-300 text-indigo-600"><span>Hide customer / allocation names <span class="block text-xs text-gray-400">Recipients will only see Sold, Allocated or In&nbsp;stock.</span></span></label>
+                <div id="shareError" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm"></div>
+                <button id="shareCreateBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg flex items-center justify-center gap-3"><span id="shareCreateText">Create secure link</span><div id="shareLoader" class="loader hidden" style="width:18px;height:18px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></div></button>
+            </div>
+            <div id="shareResultBody" class="hidden p-5 sm:p-6 space-y-4">
+                <div class="text-center"><div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-3"><i class="fas fa-check"></i></div>
+                    <h4 class="font-bold text-gray-900 text-lg">Report saved &amp; link ready</h4><p id="shareResultInfo" class="text-sm text-gray-500 mt-1"></p></div>
+                <div class="flex gap-2"><input id="shareLinkInput" readonly class="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-sm font-mono"><button id="shareCopyBtn" class="bg-gray-900 text-white px-4 rounded-md text-sm font-semibold hover:bg-black"><i class="fas fa-copy mr-1"></i>Copy</button></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <a id="shareWhatsApp" target="_blank" rel="noopener" class="share-chan bg-emerald-600 hover:bg-emerald-700"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                    <a id="shareEmail" class="share-chan bg-sky-600 hover:bg-sky-700"><i class="fas fa-envelope"></i> Email</a>
+                    <button id="shareNative" class="share-chan bg-indigo-600 hover:bg-indigo-700 hidden"><i class="fas fa-share-from-square"></i> More&hellip;</button>
+                    <a id="shareOpen" target="_blank" rel="noopener" class="share-chan bg-slate-700 hover:bg-slate-800"><i class="fas fa-up-right-from-square"></i> Preview</a>
+                </div>
+                <button id="shareDone" class="w-full border border-gray-300 text-gray-700 font-semibold py-2.5 rounded-lg hover:bg-gray-50">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shared links manager -->
+    <div id="sharesModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-[90] hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col">
+            <div class="p-5 border-b flex items-center justify-between"><div><h3 class="text-lg font-bold text-gray-900"><i class="fas fa-link text-indigo-600 mr-2"></i>Shared Reports</h3><p class="text-xs text-gray-500 mt-0.5">Everything shared externally is saved here. Withdraw a link at any time.</p></div><button id="sharesClose" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button></div>
+            <div id="sharesBody" class="overflow-auto p-3 sm:p-5 flex-1"></div>
+        </div>
+    </div>
+    </div><!-- /appRoot -->
+
+    <script src="scripts/config.js?v=4"></script>
+    <script src="scripts/asax-auth.js?v=4"></script>
+    <script>
+    /* Startup check: if the splash is still showing after 6s, say exactly what failed */
+    setTimeout(function () {
+        var s = document.getElementById('splash'); if (!s) return;
+        var miss = [];
+        if (!window.ASAX_CONFIG) miss.push('scripts/config.js');
+        if (!window.ASAX_AUTH) miss.push('scripts/asax-auth.js');
+        s.innerHTML = '<div style="color:#e2e8f0;font-family:sans-serif;text-align:center;max-width:440px;padding:24px">' +
+            '<h2 style="font-size:20px;margin:0 0 10px">The app could not start</h2>' +
+            '<p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0">' +
+            (miss.length ? 'These files did not load: <b style="color:#fff">' + miss.join(', ') + '</b>.<br>Make sure they are uploaded inside the <b style="color:#fff">scripts</b> folder, then hard refresh (Ctrl+Shift+R).'
+                         : 'A script stopped before finishing. Press F12, open Console and Network, and look for a red message or a failed request.') +
+            '</p></div>';
+    }, 6000);
+    </script>
+</body>
+</html>
