@@ -135,6 +135,20 @@
         if (!m) return false;
         const ticket = m[1];
         history.replaceState(null, '', location.pathname + location.search); // remove the one-time ticket from the URL
+        let linking = false;
+        try { linking = sessionStorage.getItem(LINK_FLAG) === '1'; sessionStorage.removeItem(LINK_FLAG); } catch (e) {}
+        if (linking && readSession()) {
+            (async function () {
+                let msg = null;
+                try {
+                    const r = await api({ action: 'linkAsaxAccount', token: window.ASAX_AUTH.token(), ticket: ticket, origin: location.origin });
+                    msg = r.status === 'success' ? { ok: true, text: 'ASAX ACCOUNT connected (' + r.email + ').' } : { ok: false, text: r.message || 'Could not connect ASAX ACCOUNT.' };
+                } catch (err) { msg = { ok: false, text: 'Network error while connecting ASAX ACCOUNT.' }; }
+                await enterApp();
+                openSettings(msg);
+            })();
+            return true;
+        }
         (async function () {
             try {
                 const r = await api({ action: 'asaxLogin', ticket: ticket, origin: location.origin, remember: true });
@@ -148,6 +162,66 @@
         })();
         return true;
     }
+
+    /* ---------------- Settings: ASAX ACCOUNT connection toggle ---------------- */
+    const LINK_FLAG = 'asax_link_pending';
+    let asaxLinked = false;
+
+    function paintToggle(linked, email) {
+        asaxLinked = !!linked;
+        const tg = $('asaxToggle');
+        tg.setAttribute('aria-checked', asaxLinked ? 'true' : 'false');
+        tg.style.background = asaxLinked ? '#10b981' : '#d1d5db';
+        $('asaxKnob').style.transform = asaxLinked ? 'translateX(20px)' : 'translateX(0)';
+        $('asaxStatusText').textContent = asaxLinked ? 'Connected' : 'Not connected';
+        $('asaxEmailText').textContent = asaxLinked && email ? email : '';
+    }
+    function settingsMsg(m) {
+        const box = $('asaxSettingsMsg');
+        if (!m) { box.classList.add('hidden'); return; }
+        box.className = 'p-3 rounded-lg text-sm ' + (m.ok ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-red-50 border border-red-200 text-red-700');
+        box.textContent = m.text;
+    }
+    async function refreshAsaxStatus() {
+        $('asaxStatusText').textContent = 'Checking…';
+        try {
+            const r = await api({ action: 'getAsaxLink', token: window.ASAX_AUTH.token() });
+            if (r.status === 'success') paintToggle(r.linked, r.email);
+            else if (r.code === 'AUTH') window.ASAX_AUTH.expired();
+            else throw new Error(r.message || 'failed');
+        } catch (e) { $('asaxStatusText').textContent = 'Could not check status'; }
+    }
+    function openSettings(msg) {
+        $('settingsModal').style.display = 'flex';
+        settingsMsg(msg || null);
+        refreshAsaxStatus();
+    }
+    function closeSettings() { $('settingsModal').style.display = 'none'; }
+
+    $('settingsBtn').addEventListener('click', () => openSettings());
+    $('settingsClose').addEventListener('click', closeSettings);
+    $('settingsModal').addEventListener('click', e => { if (e.target === $('settingsModal')) closeSettings(); });
+
+    $('asaxToggle').addEventListener('click', async () => {
+        const tg = $('asaxToggle');
+        if (tg.disabled) return;
+        settingsMsg(null);
+        if (!asaxLinked) {
+            // turn ON: go to ASAX, come back, and the ticket links the account
+            try { sessionStorage.setItem(LINK_FLAG, '1'); } catch (e) {}
+            location.href = ASAX.accounts + '/?service=' + ASAX.service + '&return=' + encodeURIComponent(location.origin + location.pathname);
+            return;
+        }
+        // turn OFF
+        if (!confirm('Disconnect your ASAX ACCOUNT? You will still be able to sign in with your password.')) return;
+        tg.disabled = true;
+        try {
+            const r = await api({ action: 'unlinkAsaxAccount', token: window.ASAX_AUTH.token() });
+            if (r.status === 'success') { paintToggle(false, ''); settingsMsg({ ok: true, text: 'ASAX ACCOUNT disconnected.' }); }
+            else settingsMsg({ ok: false, text: r.message || 'Could not disconnect.' });
+        } catch (e) { settingsMsg({ ok: false, text: 'Network error.' }); }
+        tg.disabled = false;
+    });
 
     /* ---------------- Enter the application ---------------- */
     let appLoaded = false;
