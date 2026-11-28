@@ -81,7 +81,7 @@
 
 <script>
 /* 2. Sign in / sign out helpers */
-var ASAX={service:'finance',accounts:'https://accounts.asax.co.ke'};
+var ASAX={service:'talisha',accounts:'https://accounts.asax.co.ke'};
 function asaxSignIn(){location.href=ASAX.accounts+'/?service='+ASAX.service+'&return='+encodeURIComponent(location.origin+location.pathname)}
 function asaxSignOut(){location.href=ASAX.accounts+'/?service='+ASAX.service+'&logout=1&return='+encodeURIComponent(location.origin+location.pathname)}
 /* optional: silently check if the visitor is already signed in (no UI if not) */
@@ -95,8 +95,7 @@ function asaxSilent(){location.href=ASAX.accounts+'/?service='+ASAX.service+'&pr
   fetch('/api/asax-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:m[1]})})
     .then(function(r){return r.json()}).then(function(user){ /* user = {uid,email,name,firstName,lastName} → you are signed in */ });
 })();
-</script>
-                <p class="text-center text-xs text-gray-400 mt-8">Access is restricted to authorised personnel.<br>Need an account? Contact your administrator.</p>
+</script>               <p class="text-center text-xs text-gray-400 mt-8">Access is restricted to authorised personnel.<br>Need an account? Contact your administrator.</p>
             </form>
         </div>
     </div>
