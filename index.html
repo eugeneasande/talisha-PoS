@@ -6,6 +6,12 @@
     <title>IMEI Management Suite | ASAX CLOUD</title>
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#1e1b4b">
+    <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IMEI Suite">
     <script src="https://cdn.tailwindcss.com"></script>
     
     <!-- ASAX Cloud System Dependencies -->
@@ -677,6 +683,7 @@
 
     <script src="scripts/config.js?v=4"></script>
     <script src="scripts/asax-auth.js?v=6"></script>
+    <script src="scripts/pwa.js"></script>
     <script>
     /* Startup check: if the splash is still showing after 6s, say exactly what failed */
     setTimeout(function () {
